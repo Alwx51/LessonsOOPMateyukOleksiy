@@ -140,7 +140,7 @@ public:
 
 class Order
 {
-    string trackingNumber;
+    int trackingNumber;
     string senderName;
     string receiverName;
     string description;
@@ -149,16 +149,17 @@ class Order
     bool isPaid;
     bool isDelivered;
 public:
-    Order() :trackingNumber("no number"), senderName("no sender name"),
+    Order() :trackingNumber(0), senderName("no sender name"),
         receiverName("no receiver name"), description("no desc"),
         weight(0), service(nullptr), isPaid(false), isDelivered(false){ }
-    Order(string t,string s,string r,string d,double w,bool isP,bool isD) :trackingNumber(t),
+    Order(int t,string s,string r,string d,double w,bool isP,bool isD) :
         senderName(s),receiverName(r), description(d),weight(0), service(nullptr), isPaid(isP),
         isDelivered(isD)
     {
+        trackingNumber = (t > 0) ? t : 0;
         weight = (w > 0) ? w : 0;
     }
-    string GetTrackingNumber()const
+    int GetTrackingNumber()const
     {
         return trackingNumber;
     }
@@ -178,7 +179,7 @@ public:
         cout << "-----------Receipt-----------" << endl;
         cout << char(218) << "--------------------------" << char(191) << endl;
 
-        cout << "| " << left << setw(25) << ("Receipt: " + trackingNumber) << "|" << endl;
+        cout << "| " << left << setw(25) << ("Receipt: " + to_string(trackingNumber)) << "|" << endl;
         cout << "| " << left << setw(25) << ("Sender: " + senderName) << "|" << endl;
         cout << "| " << left << setw(25) << ("Receiver: " + receiverName) << "|" << endl;
         cout << "| " << left << setw(25) << ("Item: " + description) << "|" << endl;
@@ -227,7 +228,7 @@ public:
         else if (choice == '2')
         {
             int hours;
-            cout << "Enter delivery hours: ";
+            cout << "Enter delivery hours(1-24): ";
             cin >> hours;
             cin.ignore();
             services.push_back(new ExpressDelivery(type, description, 0, hours));
@@ -235,7 +236,7 @@ public:
         else if (choice == '3')
         {
             int packagingFee;
-            cout << "Enter packaging fee: ";
+            cout << "Enter packaging fee(UAH): ";
             cin >> packagingFee;
             cin.ignore();
             services.push_back(new FragileDelivery(type, description, 0, packagingFee));
@@ -262,6 +263,7 @@ public:
     {
         if (services.empty())
             return;
+        PrintInfo();
         int index;
         cout << "Enter service number to edit: ";
         cin >> index;
@@ -295,6 +297,7 @@ public:
     {
         if (services.empty())
             return;
+        PrintInfo();
         int index;
         cout << "Enter service number to delete: ";
         cin >> index;
@@ -318,10 +321,9 @@ public:
         if (services.empty())
             return;
         PrintInfo();
-        int index;
-        cout << "Enter service number to choose: ";
-        cin >> index;
-        cin.ignore();
+        cout << "Enter service number to choose: " << endl;
+        char item = _getch();
+        int index = item - '0';
         if (index > 0 && index <= services.size())
         {
             auto it = services.begin();
@@ -329,11 +331,13 @@ public:
             {
                 it++;
             }
-            string trackingNumber, senderName, receiverName, description;
+            string senderName, receiverName, description;
             double weight;
             bool isPaid;
+            int trackingNumber;
             cout << "Enter tracking number: ";
-            getline(cin, trackingNumber);
+            cin >> trackingNumber;
+            cin.ignore();
             cout << "Enter sender name: ";
             getline(cin, senderName);
             cout << "Enter receiver name: ";
@@ -363,12 +367,13 @@ public:
     {
         if (activeOrders.empty())
             return;
-        string ttn;
+        int number;
         cout << "Enter tracking number: ";
-        getline(cin, ttn);
+        cin >> number;
+        cin.ignore();
         for (auto it = activeOrders.begin(); it != activeOrders.end();it++)
         {
-            if (it->GetTrackingNumber() == ttn)
+            if (it->GetTrackingNumber() == number)
             {
                 it->MarkAsDelivered();
                 deliveredOrders.push_back(*it);
@@ -422,9 +427,77 @@ public:
 int main()
 {
     
-    Order order1("TTN-1001", "Oleksiy", "Maksym", "Gaming Mouse", 1.5, true, false);
+    Order order1(1231243, "Oleksiy", "Maksym", "Gaming Mouse", 1.5, true, false);
     order1.PrintReceipt();
     PostOffice p1;
     p1.PrintInfo();
+    char choice;
+    do
+    {
+        system("cls");
+        cout << "-------------------- Menu ----------------------" << endl;       
+        cout << "Create new service                           [1]" << endl;
+        cout << "Print all services                           [2]" << endl;
+        cout << "Edit service                                 [3]" << endl;
+        cout << "Delete service                               [4]" << endl;
+        cout << "Create order                                 [5]" << endl;
+        cout << "Deliver order                                [6]" << endl;
+        cout << "Show active orders                           [7]" << endl;
+        cout << "Show delivered orders                        [8]" << endl;
+        cout << "Exit                                         [0]" << endl;
+        choice = _getch();
+        system("cls");
+        try
+        {
+            switch (choice)
+            {
+            case '0':
+                cout << "Have a nice day" << endl;
+                break;
+            case '1':
+                p1.CreateNewService();
+                break;
+            case '2':
+                p1.PrintInfo();
+                break;
+            case '3':
+                p1.EditService();
+                break;
+            case '4':
+                p1.DeleteService();
+                break;
+            case '5':
+                p1.CreateOrder();
+                break;
+            case '6':
+                p1.DeliverOrder();
+                break;
+            case '7':
+                p1.ShowActiveOrders();
+                break;
+            case '8':
+                p1.ShowDeliveredOrders();
+                break;
+            default:
+                cout << "Error choice" << endl;
+                break;
+            }
+            if (choice != 0)
+            {
+                cout << "Press any key......";
+                _getch();
+            }
+        }
+        catch (exception ex)
+        {
+            cout << ex.what() << endl;
+        }
+        catch (...)
+        {
+            cout << "Some error" << endl;
+        }
+
+
+    } while (choice != 0);
 }
 
