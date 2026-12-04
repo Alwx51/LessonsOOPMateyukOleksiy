@@ -73,10 +73,10 @@ void PostOffice::EditService()
         return;
     }
     PrintInfo();
-    int index;
-    cout << "Enter service number to edit: ";
-    cin >> index;
-    cin.ignore();
+    cout << "Enter service number to edit: "<<endl;
+	char item = _getch();
+	cout << item << endl;   
+    int index = item - '0';
     if (index > 0 && index <= services.size())
     {
         auto it = services.begin();
@@ -86,12 +86,14 @@ void PostOffice::EditService()
         }
         string newType, newDesc;
         int newPrice;
-
-        cout << "Enter new name: ";
+        cout << "Enter new type(Standart,Express,Fragile): ";
         getline(cin, newType);
+        if(newType == "Standart" || newType == "Express" || newType == "Fragile")
+		    throw exception("Invalid type");
+      
         cout << "Enter new description: ";
         getline(cin, newDesc);
-        cout << "Enter new base price (UAH): ";
+        cout << "Enter new price (UAH): ";
         cin >> newPrice;
         cin.ignore();
         (*it)->SetType(newType);
@@ -110,10 +112,11 @@ void PostOffice::DeleteService()
         return;
     }
     PrintInfo();
-    int index;
+    
     cout << "Enter service number to delete: ";
-    cin >> index;
-    cin.ignore();
+    char item = _getch();
+    cout << item << endl;
+    int index = item - '0';
     if (index > 0 && index <= services.size())
     {
         auto it = services.begin();

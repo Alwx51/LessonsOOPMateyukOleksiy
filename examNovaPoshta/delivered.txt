@@ -1,1 +1,2 @@
-TTN-6395|Express|Vadym|Fast delivery within 24h|54|Bogdan|0|1
+TTN-6395|Express|Vadym|Fast delivery within 24h|54|None|0|1
+TTN-35256|None|Danilo|Fast delivery within 24h|67|Oleksii|0|1
